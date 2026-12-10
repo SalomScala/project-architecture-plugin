@@ -29,7 +29,16 @@ public final class ForbiddenDependencyException extends RuntimeException {
      * @param forbiddenDependencies The set of found forbidden dependencies.
      */
     public ForbiddenDependencyException(final Set<Dependency> forbiddenDependencies) {
-        super(errorMessag(forbiddenDependencies));
+        this(forbiddenDependencies.stream().map(Dependency::toString).toList());
+    }
+
+    /**
+     * Creates an exception from dependency descriptions without retaining project objects.
+     *
+     * @param forbiddenDependencies Descriptions of the forbidden dependencies.
+     */
+    ForbiddenDependencyException(final Iterable<String> forbiddenDependencies) {
+        super(errorMessage(forbiddenDependencies));
     }
 
     /**
@@ -38,10 +47,10 @@ public final class ForbiddenDependencyException extends RuntimeException {
      * @param forbiddenDependencies The set of forbidden dependencies.
      * @return The formatted error message.
      */
-    private static String errorMessag(final Set<Dependency> forbiddenDependencies) {
+    private static String errorMessage(final Iterable<String> forbiddenDependencies) {
         final StringBuilder builder = new StringBuilder("The build contains the following forbidden dependencies:\r\n");
         forbiddenDependencies
-                .forEach((final Dependency d) -> builder.append("   ").append(d.toString()).append("\r\n"));
+                .forEach((final String d) -> builder.append("   ").append(d).append("\r\n"));
         return builder.toString();
     }
 }

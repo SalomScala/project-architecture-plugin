@@ -13,32 +13,31 @@
  *******************************************************************************/
 package de.salomscala.projectarchitectureplugin.plugin.rules;
 
-import javax.inject.Inject;
-
 import org.gradle.api.DefaultTask;
-import org.gradle.api.Task;
-
-import de.salomscala.projectarchitectureplugin.plugin.ProjectArchitectureDescriptionExtension;
+import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.TaskAction;
+import org.gradle.work.DisableCachingByDefault;
 
 /**
  * Task for listing all defined architecture rules.
  */
-public class ListRulesTask extends DefaultTask {
-
-    private final Rules rules;
+@DisableCachingByDefault(because = "This task only logs the rules")
+public abstract class ListRulesTask extends DefaultTask {
 
     /**
-     * Constructor for the task.
-     * Initializes the task and configures the rule output.
+     * Returns the formatted rules from configuration.
+     *
+     * @return The rules to log.
      */
-    @Inject
-    public ListRulesTask() {
-        final ProjectArchitectureDescriptionExtension extension = this.getProject().getExtensions()
-                .getByType(ProjectArchitectureDescriptionExtension.class);
-        this.rules = extension.getRules();
+    @Input
+    public abstract Property<String> getRulesText();
 
-        this.doLast((final Task t) -> {
-            t.getLogger().lifecycle(ListRulesTask.this.rules.toString());
-        });
+    /**
+     * Logs the rules.
+     */
+    @TaskAction
+    public void listRules() {
+        this.getLogger().lifecycle(this.getRulesText().get());
     }
 }

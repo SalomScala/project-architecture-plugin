@@ -109,6 +109,19 @@ public class Rules {
      * @param dependencies The dependencies to check.
      */
     public void check(final Dependencies dependencies) {
+        final Set<Dependency> violations = this.findViolations(dependencies);
+        if (!violations.isEmpty()) {
+            throw new ForbiddenDependencyException(violations);
+        }
+    }
+
+    /**
+     * Finds forbidden dependencies that are not covered by an allowance rule.
+     *
+     * @param dependencies The dependencies to check.
+     * @return The forbidden dependencies found in the project.
+     */
+    public Set<Dependency> findViolations(final Dependencies dependencies) {
         final Set<Dependency> forbiddenDependencies = new LinkedHashSet<>();
         final Set<Dependency> allowedDependencies = new LinkedHashSet<>();
         for (final Rule r : this.rules) {
@@ -117,8 +130,6 @@ public class Rules {
         }
         forbiddenDependencies.removeAll(allowedDependencies);
         forbiddenDependencies.retainAll(dependencies.getDependencies());
-        if (!forbiddenDependencies.isEmpty()) {
-            throw new ForbiddenDependencyException(forbiddenDependencies);
-        }
+        return forbiddenDependencies;
     }
 }

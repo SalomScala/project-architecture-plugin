@@ -13,34 +13,36 @@
  *******************************************************************************/
 package de.salomscala.projectarchitectureplugin.plugin.rules;
 
-import javax.inject.Inject;
+import java.util.List;
 
 import org.gradle.api.DefaultTask;
-
-import de.salomscala.projectarchitectureplugin.plugin.ProjectArchitectureDescriptionExtension;
-import de.salomscala.projectarchitectureplugin.plugin.builddependencies.BuildDependencies;
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.TaskAction;
+import org.gradle.work.DisableCachingByDefault;
 
 /**
  * Task for checking the actual build dependencies against the defined rules.
  */
-public class CheckRulesTask extends DefaultTask {
-
-    private final Rules rules;
-    private final BuildDependencies buildDependencies;
+@DisableCachingByDefault(because = "This verification task has no outputs")
+public abstract class CheckRulesTask extends DefaultTask {
 
     /**
-     * Constructor for the task.
-     * Initializes the task and configures the logic for rule checking.
+     * Returns the forbidden dependency descriptions calculated during configuration.
+     *
+     * @return Descriptions of violations, or an empty list.
      */
-    @Inject
-    public CheckRulesTask() {
-        final ProjectArchitectureDescriptionExtension extension = this.getProject().getExtensions()
-                .getByType(ProjectArchitectureDescriptionExtension.class);
-        this.rules = extension.getRules();
-        this.buildDependencies = extension.getBuildDependencies();
+    @Input
+    public abstract ListProperty<String> getViolations();
 
-        this.doLast((final org.gradle.api.Task t) -> {
-            this.rules.check(this.buildDependencies.getActualBuildDependencies());
-        });
+    /**
+     * Fails the task if the project dependencies violate the architecture rules.
+     */
+    @TaskAction
+    public void checkRules() {
+        final List<String> violations = this.getViolations().get();
+        if (!violations.isEmpty()) {
+            throw new ForbiddenDependencyException(violations);
+        }
     }
 }
