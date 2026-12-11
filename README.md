@@ -15,7 +15,7 @@ Add the plugin to your `build.gradle` file in the root project:
 
 ```groovy
 plugins {
-    id 'de.salomscala.projectarchitectureplugin' version '0.4'
+    id 'projectarchitectureplugin' version '0.5'
 }
 ```
 
@@ -77,7 +77,7 @@ The plugin registers the following tasks:
 
 ```groovy
 plugins {
-    id 'de.salomscala.projectarchitectureplugin' version '0.4'
+    id 'projectarchitectureplugin' version '0.5'
 }
 
 projectArchitectureDescription {
