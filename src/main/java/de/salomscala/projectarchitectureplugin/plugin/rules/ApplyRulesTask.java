@@ -13,32 +13,12 @@
  *******************************************************************************/
 package de.salomscala.projectarchitectureplugin.plugin.rules;
 
-import javax.inject.Inject;
-
 import org.gradle.api.DefaultTask;
-import org.gradle.api.Task;
-
-import de.salomscala.projectarchitectureplugin.plugin.ProjectArchitectureDescriptionExtension;
+import org.gradle.work.DisableCachingByDefault;
 
 /**
- * Task for applying (calculating) the defined architecture rules.
+ * Selects architecture rule calculation during configuration of the task graph.
  */
+@DisableCachingByDefault(because = "Rules are calculated during configuration")
 public class ApplyRulesTask extends DefaultTask {
-
-    private final Rules rules;
-
-    /**
-     * Constructor for the task.
-     * Initializes the task and configures the logic for applying rules.
-     */
-    @Inject
-    public ApplyRulesTask() {
-        final ProjectArchitectureDescriptionExtension extension = this.getProject().getExtensions()
-                .getByType(ProjectArchitectureDescriptionExtension.class);
-        this.rules = extension.getRules();
-
-        this.doLast((final Task t) -> {
-            this.rules.apply();
-        });
-    }
 }
