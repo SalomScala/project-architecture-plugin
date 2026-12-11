@@ -13,31 +13,31 @@
  *******************************************************************************/
 package de.salomscala.projectarchitectureplugin.plugin.dimensions;
 
-import javax.inject.Inject;
-
 import org.gradle.api.DefaultTask;
-import org.gradle.api.Task;
-
-import de.salomscala.projectarchitectureplugin.plugin.ProjectArchitectureDescriptionExtension;
+import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.TaskAction;
+import org.gradle.work.DisableCachingByDefault;
 
 /**
  * Task for listing all defined dimensions and their assigned elements.
  */
-public class ListDimensionsTask extends DefaultTask {
-
-    private final Dimensions dimensions;
+@DisableCachingByDefault(because = "This task only logs the dimensions")
+public abstract class ListDimensionsTask extends DefaultTask {
 
     /**
-     * Constructor for the task.
-     * Initializes the task and configures the dimension output.
+     * Returns the formatted dimensions from configuration.
+     *
+     * @return The dimensions to log.
      */
-    @Inject
-    public ListDimensionsTask() {
-        final ProjectArchitectureDescriptionExtension extension = this.getProject().getExtensions()
-                .getByType(ProjectArchitectureDescriptionExtension.class);
-        this.dimensions = extension.getDimensions();
-        this.doLast((final Task t) -> {
-            t.getLogger().lifecycle(ListDimensionsTask.this.dimensions.toString());
-        });
+    @Input
+    public abstract Property<String> getDimensionsText();
+
+    /**
+     * Logs the dimensions.
+     */
+    @TaskAction
+    public void listDimensions() {
+        this.getLogger().lifecycle(this.getDimensionsText().get());
     }
 }

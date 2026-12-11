@@ -15,14 +15,17 @@ package de.salomscala.projectarchitectureplugin.plugin;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.execution.TaskExecutionGraph;
 import org.gradle.api.tasks.TaskProvider;
 
 import de.salomscala.projectarchitectureplugin.plugin.builddependencies.ApplyBuildDependenciesTask;
+import de.salomscala.projectarchitectureplugin.plugin.dependencies.Dependency;
 import de.salomscala.projectarchitectureplugin.plugin.dimensions.ApplyDimensionsTask;
 import de.salomscala.projectarchitectureplugin.plugin.dimensions.ListDimensionsTask;
 import de.salomscala.projectarchitectureplugin.plugin.rules.ApplyRulesTask;
 import de.salomscala.projectarchitectureplugin.plugin.rules.CheckRulesTask;
 import de.salomscala.projectarchitectureplugin.plugin.rules.ListRulesTask;
+import de.salomscala.projectarchitectureplugin.plugin.util.Task;
 
 /**
  * The main plugin for describing and checking the project architecture.
@@ -63,5 +66,40 @@ public class ProjectArchitectureDescriptionPlugin implements Plugin<Project> {
             task.dependsOn(applyRulesTask);
             task.dependsOn(applyBuildDependenciesTask);
         });
+
+        // All project build scripts have run when the graph is ready. Snapshot only work selected in the graph.
+        // The configuration cache stores the task inputs, not the projects or user-defined dimension predicates.
+        project.getGradle().getTaskGraph().whenReady(graph -> {
+            final Task analysis = new Task(project);
+            if (isScheduled(graph, project, applyDimensionsTask)) {
+                extension.getDimensions().apply(analysis.getProjectElements());
+            }
+            if (isScheduled(graph, project, applyRulesTask)) {
+                extension.getRules().apply();
+            }
+            if (isScheduled(graph, project, applyBuildDependenciesTask)) {
+                extension.getBuildDependencies().apply(analysis.calculateTransitiveDependencies());
+            }
+            if (isScheduled(graph, project, listDimensionsTask)) {
+                listDimensionsTask.get().getDimensionsText().set(extension.getDimensions().toString());
+            }
+            if (isScheduled(graph, project, listRulesTask)) {
+                listRulesTask.get().getRulesText().set(extension.getRules().toString());
+            }
+            if (isScheduled(graph, project, checkRulesTask)) {
+                checkRulesTask.get().getViolations().set(extension.getRules()
+                        .findViolations(extension.getBuildDependencies().getActualBuildDependencies())
+                        .stream().map(Dependency::toString).toList());
+            }
+        });
+    }
+
+    /**
+     * Checks task selection without realizing tasks that are absent from the graph.
+     */
+    private static boolean isScheduled(final TaskExecutionGraph graph, final Project project,
+            final TaskProvider<?> task) {
+        final String prefix = project.getPath().equals(":") ? ":" : project.getPath() + ":";
+        return graph.hasTask(prefix + task.getName());
     }
 }

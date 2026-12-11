@@ -30,7 +30,7 @@ import de.salomscala.projectarchitectureplugin.plugin.dependencies.ProjectElemen
  * Utility class for working with Gradle tasks and calculating dependencies.
  */
 public class Task {
-    private final org.gradle.api.Task task;
+    private final Project project;
 
     /**
      * Creates a new instance of the task utility for the specified Gradle task.
@@ -38,8 +38,16 @@ public class Task {
      * @param task The Gradle task for which calculations should be performed.
      */
     public Task(final org.gradle.api.Task task) {
-        super();
-        this.task = task;
+        this(task.getProject());
+    }
+
+    /**
+     * Creates a dependency analysis for a project during build configuration.
+     *
+     * @param project The project to analyze.
+     */
+    public Task(final Project project) {
+        this.project = project;
     }
 
     /**
@@ -49,8 +57,8 @@ public class Task {
      */
     public final Set<ProjectElement> getProjectElements() {
         final Set<ProjectElement> projectElements = new LinkedHashSet<>();
-        calculateElementsFromProjectDependencies(this.task.getProject(), projectElements);
-        projectElements.add(new ProjectElement(this.task.getProject()));
+        calculateElementsFromProjectDependencies(this.project, projectElements);
+        projectElements.add(new ProjectElement(this.project));
         return projectElements;
     }
 
@@ -82,7 +90,7 @@ public class Task {
      */
     public Dependencies calculateTransitiveDependencies() {
         final Set<Dependency> dependencies = new LinkedHashSet<>();
-        calculateTransitiveDependencies(new ProjectElement(this.task.getProject()), new ArrayList<ProjectElement>(),
+        calculateTransitiveDependencies(new ProjectElement(this.project), new ArrayList<ProjectElement>(),
                 new LinkedHashSet<>(), dependencies);
         return new Dependencies(dependencies);
     }

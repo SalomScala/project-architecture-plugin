@@ -13,33 +13,12 @@
  *******************************************************************************/
 package de.salomscala.projectarchitectureplugin.plugin.builddependencies;
 
-import javax.inject.Inject;
-
 import org.gradle.api.DefaultTask;
-
-import de.salomscala.projectarchitectureplugin.plugin.ProjectArchitectureDescriptionExtension;
-import de.salomscala.projectarchitectureplugin.plugin.util.Task;
+import org.gradle.work.DisableCachingByDefault;
 
 /**
- * Task for applying build dependencies.
- * Calculates transitive dependencies and passes them to the BuildDependencies object.
+ * Selects transitive dependency analysis during configuration of the task graph.
  */
+@DisableCachingByDefault(because = "Dependency analysis is performed during configuration")
 public class ApplyBuildDependenciesTask extends DefaultTask {
-
-    private final BuildDependencies buildDependencies;
-
-    /**
-     * Constructor for the task.
-     * Initializes the task and configures the logic to apply build dependencies.
-     */
-    @Inject
-    public ApplyBuildDependenciesTask() {
-        final ProjectArchitectureDescriptionExtension extension = this.getProject().getExtensions()
-                .getByType(ProjectArchitectureDescriptionExtension.class);
-        this.buildDependencies = extension.getBuildDependencies();
-
-        this.doLast((final org.gradle.api.Task t) -> {
-            this.buildDependencies.apply(new Task(t).calculateTransitiveDependencies());
-        });
-    }
 }
